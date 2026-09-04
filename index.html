@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Convert images to base64 data URIs with ready-to-copy CSS/HTML snippets and size comparison, or decode base64 back into a downloadable image — fast, private, and fully offline.">
+  <title>Base64 Image Converter Pro — Web Utility Suite</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar container">
+    <a class="brand" href="https://github.com/kasapdev/base64-image-converter-pro" aria-label="Base64 Image Converter Pro on GitHub">
+      <span class="logo" aria-hidden="true">
+        <!-- image / picture icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+      </span>
+      <span class="col" style="gap:0">
+        <span>Base64 Image Converter Pro</span>
+        <span class="sub">Web Utility Suite</span>
+      </span>
+    </a>
+    <span class="spacer"></span>
+
+    <span id="statusBadge" class="badge" role="status" aria-live="polite" title="Current state">
+      <span class="status-dot" aria-hidden="true"></span><span id="statusText">Ready</span>
+    </span>
+
+    <button class="btn btn--icon" data-shortcut-help title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+      </svg>
+    </button>
+    <button class="btn btn--icon" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Mode switch -->
+    <section class="panel toolbar-panel fade-in" aria-label="Mode">
+      <div class="toolbar">
+        <div class="segmented" id="modeSwitch" role="tablist" aria-label="Conversion direction">
+          <button type="button" id="modeEncodeBtn" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Encode (Image → Base64)
+          </button>
+          <button type="button" id="modeDecodeBtn" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M4 17V7a2 2 0 0 1 2-2h8l6 6v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 5v6h6"/></svg>
+            Decode (Base64 → Image)
+          </button>
+        </div>
+        <span class="spacer hide-sm"></span>
+        <div class="toolbar-group">
+          <button id="btnClear" class="btn btn--sm btn--ghost" title="Clear everything">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ENCODE PANE ================= -->
+    <section id="encodePane" class="rise">
+      <section class="panel dropzone-panel fade-in" aria-label="Image upload">
+        <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop an image here or click to choose a file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <p><strong>Drag &amp; drop</strong> an image here, or click to choose a file</p>
+          <p class="muted" style="font-size:12.5px">PNG · JPG · GIF · WEBP · SVG · BMP · ICO</p>
+          <button id="btnChooseFile" type="button" class="btn btn--sm btn--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            Choose file
+          </button>
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/bmp,image/x-icon,image/vnd.microsoft.icon,.ico" hidden>
+        </div>
+      </section>
+
+      <!-- Preview + size stats -->
+      <section id="encodeResult" class="panel fade-in" aria-label="Encoded image result" hidden>
+        <div class="result-head">
+          <div class="preview-wrap">
+            <img id="previewImg" alt="Preview of the selected image">
+          </div>
+          <div class="col gap-2 file-meta">
+            <div class="row between"><span class="muted">File name</span><span id="metaName" class="mono truncate"></span></div>
+            <div class="row between"><span class="muted">MIME type</span><span id="metaType" class="mono"></span></div>
+            <div class="row between"><span class="muted">Raw size</span><span id="metaRawSize" class="mono"></span></div>
+            <div class="row between"><span class="muted">Encoded size</span><span id="metaEncodedSize" class="mono"></span></div>
+            <div class="row between"><span class="muted">Overhead</span><span id="metaOverhead" class="mono gradient-text"></span></div>
+          </div>
+        </div>
+
+        <div class="output-grid">
+          <div class="output-block">
+            <div class="output-block-head">
+              <h3>Data URI</h3>
+              <button class="btn btn--sm" data-copy-target="outDataUri">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <textarea id="outDataUri" class="mono output-area" readonly spellcheck="false" aria-label="Full data URI"></textarea>
+          </div>
+
+          <div class="output-block">
+            <div class="output-block-head">
+              <h3>Raw Base64</h3>
+              <button class="btn btn--sm" data-copy-target="outRawBase64">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <textarea id="outRawBase64" class="mono output-area" readonly spellcheck="false" aria-label="Raw base64 string, no data URI prefix"></textarea>
+          </div>
+
+          <div class="output-block">
+            <div class="output-block-head">
+              <h3>HTML snippet</h3>
+              <button class="btn btn--sm" data-copy-target="outHtml">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <textarea id="outHtml" class="mono output-area" readonly spellcheck="false" aria-label="HTML img tag snippet"></textarea>
+          </div>
+
+          <div class="output-block">
+            <div class="output-block-head">
+              <h3>CSS snippet</h3>
+              <button class="btn btn--sm" data-copy-target="outCss">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <textarea id="outCss" class="mono output-area" readonly spellcheck="false" aria-label="CSS background-image snippet"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty state -->
+      <section id="encodeEmpty" class="panel empty fade-in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <p>Choose or drop an image to generate its base64 data URI.</p>
+      </section>
+    </section>
+
+    <!-- ================= DECODE PANE ================= -->
+    <section id="decodePane" class="rise" hidden>
+      <section class="panel fade-in" aria-label="Base64 input">
+        <div class="field">
+          <label for="decodeInput">Paste a base64 string or a full data URI</label>
+          <textarea id="decodeInput" class="mono decode-input" spellcheck="false" autocapitalize="off" autocomplete="off"
+            placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA… &#10;or just the raw base64 payload"></textarea>
+        </div>
+
+        <div class="row wrap gap-3" style="margin-top:var(--space-4);align-items:flex-end">
+          <div class="field" style="max-width:220px">
+            <label for="mimeSelect">MIME type (for raw base64)</label>
+            <select id="mimeSelect" aria-label="MIME type to use when input is raw base64">
+              <option value="image/png">image/png</option>
+              <option value="image/jpeg">image/jpeg</option>
+              <option value="image/gif">image/gif</option>
+              <option value="image/webp">image/webp</option>
+              <option value="image/svg+xml">image/svg+xml</option>
+              <option value="image/bmp">image/bmp</option>
+              <option value="image/x-icon">image/x-icon</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:220px">
+            <label for="filenameInput">Output filename</label>
+            <input type="text" id="filenameInput" value="image.png" autocomplete="off" spellcheck="false">
+          </div>
+          <button id="btnDownloadDecoded" class="btn btn--primary" disabled title="Download decoded image (Ctrl/Cmd+D)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Download
+          </button>
+        </div>
+
+        <p id="decodeError" class="decode-error" hidden></p>
+      </section>
+
+      <section id="decodeResult" class="panel fade-in" aria-label="Decoded image preview" hidden>
+        <div class="result-head">
+          <div class="preview-wrap">
+            <img id="decodedPreviewImg" alt="Preview of the decoded image">
+          </div>
+          <div class="col gap-2 file-meta">
+            <div class="row between"><span class="muted">Detected MIME</span><span id="decMetaType" class="mono"></span></div>
+            <div class="row between"><span class="muted">Decoded size</span><span id="decMetaSize" class="mono"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="decodeEmpty" class="panel empty fade-in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 17V7a2 2 0 0 1 2-2h8l6 6v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 5v6h6"/>
+        </svg>
+        <p>Paste base64 or a data URI above to preview and download the decoded image.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer container">
+    Part of the <a href="https://github.com/kasapdev/base64-image-converter-pro">Base64 Image Converter Pro</a> · MIT Licensed
+  </footer>
+
+  <!-- Shortcuts help modal -->
+  <div id="helpBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="row between center" style="margin-bottom:var(--space-4)">
+        <h3 id="helpTitle" style="margin:0">Keyboard shortcuts</h3>
+        <button id="helpClose" class="btn btn--icon btn--ghost" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <table class="shortcut-table">
+        <tbody id="shortcutRows"></tbody>
+      </table>
+      <p class="muted" style="margin:var(--space-4) 0 0;font-size:13px">Tip: <kbd>mod</kbd> means <kbd>Ctrl</kbd> on Windows/Linux and <kbd>⌘</kbd> on macOS.</p>
+    </div>
+  </div>
+
+  <script src="assets/js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
